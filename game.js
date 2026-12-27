@@ -511,23 +511,23 @@ function defeatMask(reason,opts){
   state.j1Captured.push({card:m,remaining:3+(state.slowClock?1:0),createdRound:state.round,source:opts.source||"Hunter"});
   state.activeMask=null;state.stage=0;state.ladderHistory=[];state.pendingSeal=false;state.maskPlays=0;state.maskHidden=false;
   if(old>=2)state.resets++;
-  const rec=state.j1Discard.splice(0);state.j1Deck=shuffle(state.j1Deck.concat(rec));
-  log(m.name+" queda secuestrada en Jaula. "+reason);
+  state.recycleJ1NextRecovery=true;
+  log(m.name+" queda secuestrada en Jaula. "+reason+" El Descarte se reciclará en la próxima Fase de Recuperación.");
   if(state.resets>=3&&!state.victory)win("J2","Tres reinicios","El Altar alcanzó tres reinicios desde el Paso 2 o superior.");
   piraCheck();return;
  }
  if(opts.pira)sendPira(m,reason);else sendDiscard(m);
  state.activeMask=null;state.stage=0;state.ladderHistory=[];state.pendingSeal=false;state.maskPlays=0;state.maskHidden=false;
  if(old>=2)state.resets++;
- const rec=state.j1Discard.splice(0);state.j1Deck=shuffle(state.j1Deck.concat(rec));
- log("La máscara cae: "+reason+". La escalera vuelve a Doggy y el Descarte recuperable se baraja.");
+ state.recycleJ1NextRecovery=true;
+ log("La máscara cae: "+reason+". La escalera vuelve a Doggy; el Descarte recuperable se reciclará en la próxima Fase de Recuperación.");
  if(state.resets>=3&&!state.victory)win("J2","Tres reinicios","El Altar alcanzó tres reinicios desde el Paso 2 o superior.");
  piraCheck();
 }
 function resetLadder(reason){
  const old=state.stage;if(state.activeMask){clearMaskAttachments(state.activeMask);sendDiscard(state.activeMask);state.activeMask=null;}
  if(old>=2)state.resets++;state.ladderHistory=[];state.stage=0;state.pendingSeal=false;state.maskPlays=0;state.maskPlaysAllowed=1;state.maskHidden=false;
- const rec=state.j1Discard.splice(0);state.j1Deck=shuffle(state.j1Deck.concat(rec));log("La progresión se reinicia"+(reason?" · "+reason:"")+". El Descarte recuperable vuelve al mazo.");
+ state.recycleJ1NextRecovery=true;log("La progresión se reinicia"+(reason?" · "+reason:"")+". El Descarte se reciclará en la próxima Fase de Recuperación.");
  if(state.resets>=3&&!state.victory)win("J2","Tres reinicios","El Altar alcanzó tres reinicios desde el Paso 2 o superior.");
 }
 function tryHandFirewall(m){
@@ -867,7 +867,7 @@ function finishJ2(){
  if(!state.victory&&state.j2Deck.length===0&&state.j2Hand.length===0&&state.j2Active.length===0)win("J1","Resistencia","J2 agotó mazo y mano sin moldes activos ni retorno pendiente.");
  state.violetDrawBlocked=false;piraCheck();if(state.victory){render();return;}
  if(state.round>=12){const limit=state.piraLimit===10?5:4,j1=state.stage>=2&&state.j1Pira.length<=limit&&state.resets<=1;win(j1?"J1":"J2","Desempate · Ronda 12",j1?"J1 conserva Kittens o superior, Pira dentro del umbral y Reinicios ≤1.":"J1 no cumple el desempate de la Ronda 12.");render();return;}
- state.round++;state.phase="j1";state.supportPlayed=false;state.maskPlays=0;state.maskPlaysAllowed=state.nextTurnBonusAdvance?2:1;state.nextTurnBonusAdvance=false;
+ state.round++;state.phase="j1";if(state.recycleJ1NextRecovery){const recycled=state.j1Discard.splice(0);state.j1Deck=shuffle(state.j1Deck.concat(recycled));state.recycleJ1NextRecovery=false;log("Fase de Recuperación: "+recycled.length+" cartas del Descarte vuelven al mazo de J1 y se barajan.");}state.supportPlayed=false;state.maskPlays=0;state.maskPlaysAllowed=state.nextTurnBonusAdvance?2:1;state.nextTurnBonusAdvance=false;
  state.mirrorUsed=false;state.j2Played=false;state.selectedJ1=null;state.selectedJ2=null;state.selectedMod=null;state.turnHadMold=false;state.relinquishedAltar=false;
  take(state.j1Deck,state.j1Hand);take(state.j2Deck,state.j2Hand);log("Comienza la ronda "+state.round+". Ambos jugadores reponen hasta cinco cartas.");render();
 }
