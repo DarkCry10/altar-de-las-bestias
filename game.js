@@ -415,7 +415,7 @@ function finishJ2(){
 
 /* ===== CAPA DE CONFORMIDAD CON LA HOJA CERRADA v3.0 ===== */
 function ensureV3State(s){
- const d={piraLimit:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,pelucheDisabled:false,adonisPending:false,maskHidden:false,pendingFalseHunter:null,falseHunterFailed:false,nextTurnBonusAdvance:false,relinquishedAltar:false,violetDrawBlocked:false,doggyLockPendingRound:null,unlocksDeferredUntil:0,j2MulliganUsed:false,gloomTicks:0,forceAvatar:null,kittensBlockedUntil:0};
+ const d={piraLimit:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,pelucheDisabled:false,tigrisEnteredRound:null,adonisPending:false,maskHidden:false,pendingFalseHunter:null,falseHunterFailed:false,nextTurnBonusAdvance:false,relinquishedAltar:false,violetDrawBlocked:false,doggyLockPendingRound:null,unlocksDeferredUntil:0,j2MulliganUsed:false,gloomTicks:0,forceAvatar:null,kittensBlockedUntil:0};
  Object.keys(d).forEach(k=>{if(s[k]===undefined)s[k]=d[k];});if(s.piraLimit!==10)s.piraLimit=8;
  if(!Array.isArray(s.j2Discard))s.j2Discard=[];
  s.j2Active.forEach(m=>{if(m.fledOnce===undefined)m.fledOnce=false;if(m._disposed===undefined)m._disposed=false;});
@@ -553,8 +553,8 @@ function applyHunter(m){
  if(tryHandFirewall(m))return true;
  if(mask.avatar==="I.B."&&state.tasteBeerTurns>0&&m.special==="hunter"){sendMoldDiscard(m);log("Taste like beer protege a I.B. de Hunter Común durante su ventana.");return true;}
  if(state.tigris&&mask.animal==="Panthera leo")return false;
+ if(m.special==="hunter"&&state.module==="sxw"){sendMoldDiscard(m);log("Módulo SXW neutraliza el secuestro, el Castigo Completo y el bloqueo de °Hunter Común.");return true;}
  if(mask.avatar==="I.B."&&m.special==="hunter"){
-  if(state.module==="sxw"){sendMoldDiscard(m);log("Módulo SXW neutraliza °Hunter Común.");return true;}
   if(state.pelucheLeo&&state.chassis==="A"){state.pelucheLeo=false;state.extras=state.extras.filter(x=>x!=="peluche");sendPira(findSupport("peluche"),"intercepción Hunter");sendMoldDiscard(m);log("Peluche Leo intercepta el Castigo Completo; I.B. permanece.");return true;}
   defeatMask("Hunter Común: secuestro, dos cartas quemadas y bloqueo de dos turnos.",{capture:true,hunter:true,source:"Hunter Común"});
   drawTopToPira(2,"Castigo Completo de Hunter");state.blockTurns=2;state.blockCreatedRound=state.round;return true;
@@ -865,7 +865,7 @@ function finishJ2(){
  state.freeze=state.j2Active.some(x=>x.special==="freeze");state.slowClock=state.j2Active.some(x=>x.special==="before");
  state.tieMirror=state.j2Active.some(x=>x.special==="tie");state.goldenCage=state.j2Active.some(x=>x.special==="cage");
  if(state.maskHidden){state.maskHidden=false;log("J2 pasa sin molde: Efecto Neblina revela la máscara al cierre.");}
- if(state.pendingSeal&&state.activeMask&&state.stage===4&&!state.hunger&&state.blockTurns<=0&&state.lockedRemaining<=0&&!state.victory)win("J1","Altar Completo","El Sello Kitsune sobrevivió la respuesta del Mundo Externo.");
+ if(state.pendingSeal&&state.activeMask&&state.stage===4&&!state.hunger&&!state.victory)win("J1","Altar Completo","El Sello Kitsune sobrevivió intacto la ventana de respuesta del Mundo Externo.");
  if(!state.victory&&state.j2Deck.length===0&&state.j2Hand.length===0&&state.j2Active.length===0)win("J1","Resistencia","J2 agotó mazo y mano sin moldes activos ni retorno pendiente.");
  state.violetDrawBlocked=false;piraCheck();if(state.victory){render();return;}
  if(state.round>=12){const limit=state.piraLimit===10?5:4,j1=state.stage>=2&&state.j1Pira.length<=limit&&state.resets<=1;win(j1?"J1":"J2","Desempate · Ronda 12",j1?"J1 conserva Kittens o superior, Pira dentro del umbral y Reinicios ≤1.":"J1 no cumple el desempate de la Ronda 12.");render();return;}
