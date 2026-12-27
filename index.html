@@ -11,7 +11,7 @@
 <div class="grain"></div>
 <header class="topbar">
  <a class="brand" href="./"><span class="brand-mark">A</span><span><b>EL ALTAR</b><small>DE LAS BESTIAS · DARKCRY 1.0</small></span></a>
- <div class="top-actions"><span class="build-tag">PLAYTEST DIGITAL 1.0</span><button class="button button-quiet" id="help-button">Reglas</button><button class="button button-outline" id="new-game-button">Nueva partida</button></div>
+ <div class="top-actions"><span class="build-tag">PLAYTEST DIGITAL 1.1</span><button class="button button-quiet" id="help-button">Reglas</button><button class="button button-outline" id="new-game-button">Nueva partida</button></div>
 </header>
 <main class="shell">
  <section class="hero">
@@ -32,7 +32,7 @@
    <div class="panel-head"><div><p class="eyebrow">JUGADOR 1</p><h2>Tu mano <span class="muted">/ El Altar</span></h2></div><span class="count-pill" id="j1-hand-count">0 / 5</span></div>
    <p class="panel-hint" id="j1-hint">Elige la siguiente máscara o juega un soporte.</p><div class="hand-grid" id="j1-hand"></div><div class="selection-bar" id="j1-selection">Selecciona una carta de tu mano.</div>
    <div class="button-row"><button class="button button-primary" id="play-j1-button" disabled>Jugar carta</button><button class="button button-outline" id="mirror-button">Espera en el Espejo</button></div>
-   <div class="button-row button-row-wrap"><button class="button button-small button-quiet" id="apagar-button">Apagar el Llanto · 2 cartas</button><button class="button button-small button-quiet" id="chassis-button">Activar Cara B</button><button class="button button-small button-quiet" id="reconcile-button">Reconciliar</button><button class="button button-small button-quiet" id="escape-button">Huida Física · pagar 1</button><button class="button button-small button-quiet" id="finish-j1-button">Pasar a Choque</button></div>
+   <div class="button-row button-row-wrap"><button class="button button-small button-quiet" id="apagar-button">Apagar el Llanto · 2 cartas</button><button class="button button-small button-quiet" id="chassis-button">Activar Cara B</button><button class="button button-small button-quiet" id="reconcile-button">Reconciliar</button><button class="button button-small button-quiet" id="escape-button">Huida Física · pagar 1</button><button class="button button-small button-quiet" id="reclusion-release-button" disabled>Liberar Reclusión · renunciar</button><button class="button button-small button-quiet" id="finish-j1-button">Pasar a Choque</button></div>
    <div class="mini-zones"><div><span>MAZO J1</span><b id="j1-deck-count">25</b></div><div><span>DESCARTE</span><b id="j1-discard-count">0</b></div><div><span>PIRA</span><b id="j1-pira-count">0</b></div><div><span>JAULA</span><b id="j1-captured-count">0</b></div></div>
   </section>
   <section class="panel battlefield-panel">
@@ -50,7 +50,7 @@
   <section class="panel opponent-panel" id="j2-panel">
    <div class="panel-head"><div><p class="eyebrow">JUGADOR 2</p><h2>Mundo Externo</h2></div><span class="count-pill" id="j2-hand-count">5 cartas</span></div>
    <p class="panel-hint" id="j2-hint">La IA prepara su siguiente molde.</p><div class="opponent-hand" id="j2-hand"></div><div class="selection-bar" id="j2-selection">Mazo oculto durante el turno del Altar.</div>
-   <div class="button-row"><button class="button button-danger" id="play-j2-button" disabled>Lanzar molde</button><button class="button button-outline" id="pass-j2-button">Pasar</button></div>
+   <div class="button-row"><button class="button button-danger" id="play-j2-button" disabled>Lanzar molde</button><button class="button button-outline" id="pass-j2-button">Pasar</button><button class="button button-small button-quiet" id="j2-mulligan-button" style="display:none" disabled>Mulligan</button></div>
    <div class="mini-zones"><div><span>MAZO J2</span><b id="j2-deck-count">30</b></div><div><span>DESCARTE</span><b id="j2-discard-count">0</b></div><div><span>MOLDES ACTIVOS</span><b id="j2-active-count">0</b></div><div><span>MANO</span><b id="j2-real-hand-count">5</b></div></div>
    <div class="opponent-note"><span class="note-icon">!</span><p>J2 juega como un bando independiente. Los moldes persistentes pueden coexistir y conservar sus contadores.</p></div>
   </section>
@@ -61,7 +61,7 @@
    <div><span>Bloqueo de evolución</span><b id="block-counter">0 turnos</b></div><div><span>Cartas en Reclusión</span><b id="reclusion-counter">0</b></div><div><span>Máscaras secuestradas</span><b id="capture-counter">0</b></div><div><span>Hambre intacta</span><b id="hunger-counter">No</b></div><div><span>Desgaste de Cold Law</span><b id="coldlaw-counter">0 fichas</b></div>
   </div><div class="quick-actions"><button class="button button-small button-outline" id="save-button">Guardar partida</button><button class="button button-small button-outline" id="load-button">Cargar guardado</button></div></section>
  </div>
- <footer class="site-footer"><span>DARKCRY 1.0 · THERIAN COLLECTION</span><span>Reglas base: Manual Oficial Homologado v2.0</span><a href="https://github.com/DarkCry10/altar-de-las-bestias" target="_blank" rel="noreferrer">Código fuente ↗</a></footer>
+ <footer class="site-footer"><span>DARKCRY 1.0 · THERIAN COLLECTION</span><span>Reglas base: Hoja Cerrada v3.0</span><a href="https://github.com/DarkCry10/altar-de-las-bestias" target="_blank" rel="noreferrer">Código fuente ↗</a></footer>
 </main>
 <div class="modal-backdrop hidden" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><p class="eyebrow" id="modal-eyebrow">EL ALTAR DE LAS BESTIAS</p><h2 id="modal-title">Nueva partida</h2></div><button class="icon-button" id="modal-close" aria-label="Cerrar">×</button></div><div id="modal-content"></div></section></div>
 <script src="./assets.js"></script><script src="./game.js"></script>
