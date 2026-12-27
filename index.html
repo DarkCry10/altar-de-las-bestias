@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a"><meta name="description" content="El Altar de las Bestias — juego táctico asimétrico DarkCry 1.0.">
+  <title>El Altar de las Bestias · DarkCry 1.0</title>
+  <link rel="preconnect" href="https://uc5b106b3962002eef0bcc9df163.previews.dropboxusercontent.com">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="grain"></div>
+<header class="topbar">
+ <a class="brand" href="./"><span class="brand-mark">A</span><span><b>EL ALTAR</b><small>DE LAS BESTIAS · DARKCRY 1.0</small></span></a>
+ <div class="top-actions"><span class="build-tag">PLAYTEST DIGITAL 1.0</span><button class="button button-quiet" id="help-button">Reglas</button><button class="button button-outline" id="new-game-button">Nueva partida</button></div>
+</header>
+<main class="shell">
+ <section class="hero">
+  <div><p class="eyebrow">MODO ASIMÉTRICO · 26 VS. 30</p><h1>El Altar <em>de las Bestias</em></h1><p class="hero-copy">Construye la escalera. Resiste al Mundo Externo. Decide qué máscara sobrevive.</p></div>
+  <div class="hero-stats"><div class="stat"><span>RONDA</span><b id="round-value">01</b></div><div class="stat"><span>FASE</span><b id="phase-value">ALTAR</b></div><div class="stat"><span>CHASIS</span><b id="chassis-value">CARA A</b></div></div>
+ </section>
+ <section class="status-strip">
+  <div class="status-item"><span class="status-dot red"></span><div><small>PIRA</small><b id="pira-value">0 / 8</b></div></div>
+  <div class="status-item"><span class="status-dot ice"></span><div><small>REINICIOS</small><b id="reset-value">0 / 3</b></div></div>
+  <div class="status-item"><span class="status-dot gold"></span><div><small>DESHIELO</small><b id="deshielo-value">0 / 2</b></div></div>
+  <div class="status-item"><span class="status-dot blue"></span><div><small>COLD LAW</small><b id="cold-value">0</b></div></div>
+  <div class="status-item"><span class="status-dot violet"></span><div><small>LUCKYCHARM</small><b id="lucky-value">ABIERTA</b></div></div>
+  <div class="status-item"><span class="status-dot"></span><div><small>MODO</small><b id="mode-value">IA</b></div></div>
+ </section>
+ <section class="unlock-strip"><span class="strip-label">AVATARES DISPONIBLES</span><div id="avatar-unlocks" class="unlock-list"></div><span class="strip-spacer"></span><span class="small-meta" id="deck-meta">J1 25 · J2 30 cartas en mazo</span></section>
+ <div class="game-grid">
+  <section class="panel hand-panel" id="j1-panel">
+   <div class="panel-head"><div><p class="eyebrow">JUGADOR 1</p><h2>Tu mano <span class="muted">/ El Altar</span></h2></div><span class="count-pill" id="j1-hand-count">0 / 5</span></div>
+   <p class="panel-hint" id="j1-hint">Elige la siguiente máscara o juega un soporte.</p><div class="hand-grid" id="j1-hand"></div><div class="selection-bar" id="j1-selection">Selecciona una carta de tu mano.</div>
+   <div class="button-row"><button class="button button-primary" id="play-j1-button" disabled>Jugar carta</button><button class="button button-outline" id="mirror-button">Espera en el Espejo</button></div>
+   <div class="button-row button-row-wrap"><button class="button button-small button-quiet" id="apagar-button">Apagar el Llanto · 2 cartas</button><button class="button button-small button-quiet" id="chassis-button">Activar Cara B</button><button class="button button-small button-quiet" id="reconcile-button">Reconciliar</button><button class="button button-small button-quiet" id="finish-j1-button">Pasar a Choque</button></div>
+   <div class="mini-zones"><div><span>MAZO J1</span><b id="j1-deck-count">25</b></div><div><span>DESCARTE</span><b id="j1-discard-count">0</b></div><div><span>PIRA</span><b id="j1-pira-count">0</b></div><div><span>JAULA</span><b id="j1-captured-count">0</b></div></div>
+  </section>
+  <section class="panel battlefield-panel">
+   <div class="panel-head"><div><p class="eyebrow">CAMPO CENTRAL</p><h2>El enfrentamiento</h2></div><span class="phase-chip" id="turn-chip">TURNO DEL ALTAR</span></div>
+   <div class="ladder-track"><div class="ladder-step active" data-step="1"><span>01</span><b>Doggy</b></div><i></i><div class="ladder-step" data-step="2"><span>02</span><b>Kittens</b></div><i></i><div class="ladder-step" data-step="3"><span>03</span><b>Panthera leo</b></div><i></i><div class="ladder-step seal" data-step="4"><span>04</span><b>Sello Kitsune</b></div></div>
+   <div class="field-grid">
+    <div class="field-side"><div class="field-label"><span>EL ALTAR</span><small id="mask-state">PELDAÑO 1</small></div><div id="active-mask" class="active-card empty-card"><span>IB</span><p>Sin máscara activa</p></div></div>
+    <div class="versus-mark"><span>VS</span><small>CHOQUE</small></div>
+    <div class="field-side"><div class="field-label"><span>MUNDO EXTERNO</span><small id="mold-state">SIN MOLDE</small></div><div id="active-molds" class="active-molds"><div class="empty-card"><span>BEAST</span><p>Sin molde activo</p></div></div></div>
+   </div>
+   <div class="support-field"><div class="support-head"><b>Soportes activos</b><span id="support-count">0 instalados</span></div><div id="support-slots" class="support-slots"><span class="muted">Atmósfera, módulo y amuletos aparecerán aquí.</span></div></div>
+   <div class="chassis-card"><div class="chassis-emblem" id="chassis-emblem">狐</div><div><b>Chasis Kitsune</b><small id="chassis-description">Cara A · LuckyCharm abierta</small></div><span class="chassis-badge" id="chassis-badge">A</span></div>
+   <div class="field-foot"><span id="field-note">La máscara activa y el molde que la enfrenta se muestran en el centro.</span><button class="text-button" id="catalog-button">Ver catálogo de cartas ↗</button></div>
+  </section>
+  <section class="panel opponent-panel" id="j2-panel">
+   <div class="panel-head"><div><p class="eyebrow">JUGADOR 2</p><h2>Mundo Externo</h2></div><span class="count-pill" id="j2-hand-count">5 cartas</span></div>
+   <p class="panel-hint" id="j2-hint">La IA prepara su siguiente molde.</p><div class="opponent-hand" id="j2-hand"></div><div class="selection-bar" id="j2-selection">Mazo oculto durante el turno del Altar.</div>
+   <div class="button-row"><button class="button button-danger" id="play-j2-button" disabled>Lanzar molde</button><button class="button button-outline" id="pass-j2-button">Pasar</button></div>
+   <div class="mini-zones"><div><span>MAZO J2</span><b id="j2-deck-count">30</b></div><div><span>DESCARTE</span><b id="j2-discard-count">0</b></div><div><span>MOLDES ACTIVOS</span><b id="j2-active-count">0</b></div><div><span>MANO</span><b id="j2-real-hand-count">5</b></div></div>
+   <div class="opponent-note"><span class="note-icon">!</span><p>J2 juega como un bando independiente. Los moldes persistentes pueden coexistir y conservar sus contadores.</p></div>
+  </section>
+ </div>
+ <div class="lower-grid">
+  <section class="panel log-panel"><div class="panel-head"><div><p class="eyebrow">HISTORIAL</p><h2>Registro de partida</h2></div><button class="text-button" id="clear-log-button">Limpiar vista</button></div><div id="game-log" class="game-log"><p class="muted">La partida aún no ha comenzado.</p></div></section>
+  <section class="panel counters-panel"><div class="panel-head"><div><p class="eyebrow">ESTADOS ESPECIALES</p><h2>Relojes y reservas</h2></div></div><div class="counter-list">
+   <div><span>Bloqueo de evolución</span><b id="block-counter">0 turnos</b></div><div><span>Cartas en Reclusión</span><b id="reclusion-counter">0</b></div><div><span>Máscaras secuestradas</span><b id="capture-counter">0</b></div><div><span>Hambre intacta</span><b id="hunger-counter">No</b></div><div><span>Desgaste de Cold Law</span><b id="coldlaw-counter">0 fichas</b></div>
+  </div><div class="quick-actions"><button class="button button-small button-outline" id="save-button">Guardar partida</button><button class="button button-small button-outline" id="load-button">Cargar guardado</button></div></section>
+ </div>
+ <footer class="site-footer"><span>DARKCRY 1.0 · THERIAN COLLECTION</span><span>Reglas base: Manual Oficial Homologado v2.0</span><a href="https://github.com/DarkCry10/altar-de-las-bestias" target="_blank" rel="noreferrer">Código fuente ↗</a></footer>
+</main>
+<div class="modal-backdrop hidden" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><p class="eyebrow" id="modal-eyebrow">EL ALTAR DE LAS BESTIAS</p><h2 id="modal-title">Nueva partida</h2></div><button class="icon-button" id="modal-close" aria-label="Cerrar">×</button></div><div id="modal-content"></div></section></div>
+<script src="./assets.js"></script><script src="./game.js"></script>
+</body></html>
