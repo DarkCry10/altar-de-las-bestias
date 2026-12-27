@@ -61,7 +61,7 @@ function newState(mode,piraLimit){
  mode:mode||"cpu",round:1,phase:"j1",stage:1,activeMask:clone(MASKS[0]),ladderHistory:[],
  j1Deck:decks.j1,j1Hand:[],j1Discard:[],j1Pira:[],j1Captured:[],j1Reclusion:null,lockedCard:null,
  j2Deck:decks.j2,j2Hand:[],j2Discard:[],j2Active:[],chassis:"A",deshielo:0,resets:0,coldLaw:0,collapses:0,
- luckyOpen:true,burnUsed:false,piraLimit:piraLimit===10?10:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,atmosphere:null,module:null,extras:[],pelucheLeo:false,pelucheDisabled:false,cowAttached:false,tigris:false,
+ luckyOpen:true,burnUsed:false,piraLimit:piraLimit===10?10:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,atmosphere:null,module:null,extras:[],pelucheLeo:false,pelucheDisabled:false,cowAttached:false,tigris:false,tigrisEnteredRound:null,
  unlocked:{"I.B.":true,"Violet":false,"Dolly":false,"DCX":false},contactHunterTeddy:false,contactBullKnife:false,
  blockTurns:0,blockCreatedRound:0,lockedCreatedRound:0,lockedRemaining:0,reclusionCreatedRound:0,
  tasteBeerTurns:0,tasteBeerCreatedRound:0,freeze:false,slowClock:false,tieMirror:false,waitTurns:0,waitCreatedRound:0,
@@ -165,8 +165,8 @@ function addMould(m,modifier){
 }
 function applyHunter(m){
  const mask=state.activeMask;if(!mask)return false;
+ if(m.special==="hunter"&&state.module==="sxw"){sendMoldDiscard(m);log("Módulo SXW neutraliza el secuestro, el Castigo Completo y el bloqueo de °Hunter Común.");return true;}
  if(mask.avatar==="I.B."&&m.special==="hunter"){
-  if(state.module==="sxw"){sendMoldDiscard(m);log("Módulo SXW neutraliza °Hunter Común.");return true;}
   if(state.pelucheLeo&&state.chassis==="A"){
    state.pelucheLeo=false;state.extras=state.extras.filter(x=>x!=="peluche");sendPira(findSupport("peluche"),"intercepción Hunter");
    sendMoldDiscard(m);log("Peluche Leo intercepta el Castigo Completo; I.B. permanece en el Altar.");return true;
@@ -405,7 +405,7 @@ function finishJ2(){
  state.slowClock=state.j2Active.some(x=>x.special==="before");
  state.tieMirror=state.j2Active.some(x=>x.special==="tie");
  state.goldenCage=state.j2Active.some(x=>x.special==="cage");
- if(state.pendingSeal&&state.activeMask&&state.stage===4&&!state.hunger&&state.blockTurns<=0&&state.lockedRemaining<=0&&!state.victory)win("J1","Altar Completo","El Sello Kitsune sobrevivió la respuesta del Mundo Externo.");
+ if(state.pendingSeal&&state.activeMask&&state.stage===4&&!state.hunger&&!state.victory)win("J1","Altar Completo","El Sello Kitsune sobrevivió intacto la ventana de respuesta del Mundo Externo.");
  if(!state.victory&&state.j2Deck.length===0&&state.j2Hand.length===0&&state.j2Active.length===0)win("J1","Resistencia","J2 agotó mazo y mano sin moldes activos ni retorno pendiente.");
  piraCheck();if(state.victory){render();return;}
  if(state.round>=12){const j1=state.stage>=2&&state.j1Pira.length<=4&&state.resets<=1;win(j1?"J1":"J2","Desempate · Ronda 12",j1?"J1 conserva Kittens o superior, Pira ≤4 y Reinicios ≤1.":"J1 no cumple los requisitos de desempate de la ronda 12.");render();return;}
@@ -504,7 +504,7 @@ function releaseReclusionByBattle(){
 }
 function clearMaskAttachments(m){
  if(m&&m.animal==="Kittens"&&state.cowAttached){state.cowAttached=false;state.extras=state.extras.filter(x=>x!=="cow");sendDiscard(findSupport("cow"));log("Cow acompaña a Kittens al Descarte.");}
- if(m&&m.animal==="Panthera leo"&&state.tigris){state.tigris=false;state.extras=state.extras.filter(x=>x!=="tigris");sendDiscard(findSupport("tigris"));log("Panthera tigris vuelve al Descarte al dejar el campo.");}
+ if(m&&m.animal==="Panthera leo"&&state.tigris){state.tigris=false;state.tigrisEnteredRound=null;state.extras=state.extras.filter(x=>x!=="tigris");sendDiscard(findSupport("tigris"));log("Panthera tigris vuelve al Descarte al dejar el campo.");}
 }
 function defeatMask(reason,opts){
  opts=opts||{};const m=state.activeMask;if(!m)return;const old=state.stage;
@@ -586,6 +586,7 @@ function applySpecialMould(m){
   if(mask.avatar==="Dolly"&&mask.animal==="Kitsune"&&state.atmosphere==="bloodcherry"&&currentPwr()>moldPwr(m)){sendMoldDiscard(m);log("Blood Cherry permite a Dolly · Kitsune vencer Captivity por PWR, sin Hambre intacta.");return true;}
   if((mask.avatar==="Dolly"||mask.avatar==="DCX")&&mask.animal==="Panthera leo"){sendMoldDiscard(m);state.hunger=true;state.hungerNeeds=1;log(mask.name+" rompe Captivity: Hambre intacta, debe resolver un molde adicional.");return true;}
  }
+ if(state.tigris&&state.tigrisEnteredRound===state.round&&(m.special==="hunter"||m.special==="knife")){sendMoldDiscard(m);log("Panthera tigris no puede ser interceptada por Hunter Común ni The Knife durante su despliegue.");return true;}
  if(m.special==="glass"&&state.tieMirror){sendMoldDiscard(m);log("Tie in the mirror bloquea shaking GLASS.");return true;}
  if(["before","tie","call"].includes(m.special)&&mask.avatar==="DCX"){fleeYoungWolf(m,"exposición ante DCX");return true;}
  if(m.special==="knife"&&state.knifeTrigger){
@@ -636,7 +637,9 @@ function compareMold(m){
 }
 function addMould(m,modifier){
  if(modifier){m.modifier=modifier;removeCard(state.j2Hand,modifier.id);if(modifier.id==="silverfox"&&m.duration!==null)m.duration++;}
- m._disposed=false;if(["Bull","Bear","Nemean Skin"].includes(m.family))fleeActiveYoungWolves("entrada de un coloso");
+ m._disposed=false;
+ if(m.special==="tie"&&(state.chassis==="B"||state.j2Active.some(x=>["Bull","Bear","Nemean Skin"].includes(x.family)))){fleeYoungWolf(m,"Cara B o coloso ya activo");return;}
+ if(["Bull","Bear","Nemean Skin"].includes(m.family))fleeActiveYoungWolves("entrada de un coloso");
  if(state.slowClock&&m.special==="hunter")m.duration++;if(state.slowClock&&m.special==="captivity")m.duration++;
  m.enteredRound=state.round;m.remaining=m.duration;
  if(m.special==="before"){m.hunterBlockRound=state.round+1;m.hunterBlockUsed=false;}
@@ -666,7 +669,7 @@ function playSupport(card){
  }else{
   if(card.id==="peluche"){if(state.chassis!=="A"||state.pelucheDisabled){alert("Peluche Leo solo funciona con Cara A y antes de Burn the heaven.");return;}state.pelucheLeo=true;state.extras.push(card.id);log("Peluche Leo queda preparado para interceptar Hunter contra I.B.");}
   else if(card.id==="cow"){if(!state.activeMask||state.activeMask.animal!=="Kittens"){alert("Cow solo puede acoplarse a Kittens activa.");return;}if(state.cowAttached){alert("Cow ya está acoplada.");return;}state.cowAttached=true;state.extras.push(card.id);log("Cow / Gatita Mala queda acoplada a Kittens.");}
-  else if(card.id==="tigris"){if(!state.activeMask||state.activeMask.animal!=="Panthera leo"){alert("Panthera tigris solo reemplaza una Panthera leo activa.");return;}if(state.tigris){alert("Panthera tigris ya está aplicada.");return;}state.tigris=true;state.extras.push(card.id);log("Panthera leo adopta Panthera tigris.");}
+  else if(card.id==="tigris"){if(!state.activeMask||state.activeMask.animal!=="Panthera leo"){alert("Panthera tigris solo reemplaza una Panthera leo activa.");return;}if(state.tigris){alert("Panthera tigris ya está aplicada.");return;}state.tigris=true;state.tigrisEnteredRound=state.round;state.extras.push(card.id);log("Panthera leo adopta Panthera tigris.");}
   else if(card.id==="falsehunter"){if(state.goldenCage){alert("Falso Cazador no es jugable mientras Golden Cage esté activo.");return;}state.pendingFalseHunter=card;state.falseHunterFailed=false;log("Falso Cazador queda pendiente de la respuesta de J2.");}
  }
  state.supportPlayed=true;removeCard(state.j1Hand,card.id);state.selectedJ1=null;unlocks();piraCheck();
@@ -707,20 +710,27 @@ function activateChassis(){
  flipB("umbral de Pira");render();
 }
 function reconcile(){
- if(state.phase!=="j1"||state.chassis!=="B"||state.j1Hand.length<2){alert("Reconciliar requiere Cara B, Fase de Altar y dos cartas en mano.");return;}
- if(state.doubleCollapsePending){
-  if(state.doubleCollapseSafeguardUsed||!state.luckyOpen||state.burnUsed){alert("La salvaguarda solo puede usarse una vez y con LuckyCharm abierta.");return;}
-  state.doubleCollapseSafeguardUsed=true;state.doubleCollapsePending=false;log("Salvaguarda única: dos cartas al Descarte para volver a Cara A e intentar LuckyCharm.");
- }else log("Reconciliación voluntaria: dos cartas al Descarte; no suma colapso.");
+ const safeguard=!!state.doubleCollapsePending;
+ if(state.phase!=="j1"||state.j1Hand.length<2||(!safeguard&&state.chassis!=="B")){alert("La Reconciliación voluntaria requiere Cara B; la salvaguarda se realiza tras un segundo colapso forzado. Ambas requieren dos cartas en mano.");return;}
+ if(safeguard){
+  if(state.doubleCollapseSafeguardUsed||!state.luckyOpen||state.burnUsed){alert("La salvaguarda única requiere LuckyCharm abierta y no haber resuelto Burn the heaven.");return;}
+  state.doubleCollapseSafeguardUsed=true;state.doubleCollapsePending=false;
+  log("Salvaguarda única: J1 paga dos cartas al Descarte para volver a Cara A e intentar LuckyCharm. Los colapsos forzados permanecen registrados.");
+ }else log("Reconciliación voluntaria: J1 paga dos cartas al Descarte y devuelve el Chasis a Cara A, sin sumar colapso.");
  sendDiscard(state.j1Hand.pop());sendDiscard(state.j1Hand.pop());
- if(state.activeMask&&state.activeMask.avatar==="DCX"){clearMaskAttachments(state.activeMask);sendDiscard(state.activeMask);state.activeMask=null;}
- state.chassis="A";state.deshielo=0;state.pendingSeal=false;state.maskHidden=false;state.stage=0;state.ladderHistory=[];state.maskPlays=0;state.maskPlaysAllowed=1;
- const rec=state.j1Discard.splice(0);state.j1Deck=shuffle(state.j1Deck.concat(rec));state.selectedJ1=null;unlocks();render();
+ if(state.activeMask&&state.activeMask.avatar==="DCX"){
+  const dcx=state.activeMask;clearMaskAttachments(dcx);sendDiscard(dcx);
+  const previous=state.ladderHistory.pop();
+  if(previous){removeCard(state.j1Discard,previous.id);state.activeMask=previous;state.stage=previous.step;log("La máscara anterior recupera el Altar al retirarse DCX.");}
+  else{state.activeMask=null;state.stage=0;state.ladderHistory=[];}
+ }
+ state.chassis="A";state.deshielo=0;state.pendingSeal=false;state.maskHidden=false;state.maskPlays=0;state.maskPlaysAllowed=1;
+ state.selectedJ1=null;unlocks();render();
 }
 function huidaFisica(){
  if(state.phase!=="j1"||state.lockedRemaining<=0){alert("No hay bloqueo de Locked Door que romper.");return;}
  const cost=state.j1Hand.find(x=>x.id===state.selectedJ1);if(!cost){alert("Selecciona una carta para pagar Huida Física.");return;}
- removeCard(state.j1Hand,cost.id);sendPira(cost,"Huida Física");state.lockedRemaining=0;state.blockTurns=0;releaseLockedCard();drawOne(state.j2Deck,state.j2Hand);
+ removeCard(state.j1Hand,cost.id);sendPira(cost,"Huida Física");state.lockedRemaining=0;state.blockTurns=0;releaseLockedCard();const locked=state.j2Active.find(x=>x.special==="locked");if(locked)sendMoldDiscard(locked);drawOne(state.j2Deck,state.j2Hand);
  log("Huida Física rompe Locked Door: Bajo Llave vuelve a la mano y J2 roba una carta.");state.selectedJ1=null;piraCheck();render();
 }
 function releaseReclusion(){
@@ -732,7 +742,7 @@ function releaseReclusion(){
 function tickJ1Timers(){
  if(state.freeze)return;
  if(state.blockTurns>0&&state.blockCreatedRound<state.round)state.blockTurns--;
- if(state.lockedRemaining>0&&state.lockedCreatedRound<state.round){state.lockedRemaining--;if(state.lockedRemaining<=0){releaseLockedCard();log("Locked Door libera la carta Bajo Llave.");}}
+ if(state.lockedRemaining>0&&state.lockedCreatedRound<state.round){state.lockedRemaining--;if(state.lockedRemaining<=0){releaseLockedCard();const locked=state.j2Active.find(x=>x.special==="locked");if(locked)sendMoldDiscard(locked);log("Locked Door libera la carta Bajo Llave y termina su bloqueo.");}}
  if(state.j1Reclusion&&state.reclusionCreatedRound<state.round){state.j1Reclusion.remaining--;if(state.j1Reclusion.remaining<=0){state.j1Deck.push(state.j1Reclusion.card);state.j1Reclusion=null;shuffle(state.j1Deck);log("La carta recluida vuelve al mazo y se baraja.");}}
  if(state.tasteBeerTurns>0&&state.tasteBeerCreatedRound<state.round){
   state.tasteBeerTurns--;
@@ -776,7 +786,7 @@ function aiChoose(){
  a=a.filter(m=>!(state.tieMirror&&m.special==="glass"));
  a=a.filter(m=>!(hasNemeanSanctuary()&&["hunter","locked","captivity"].includes(m.special)));
  a=a.filter(m=>!resolveHunterBlockPreview(m));
- if(mask&&mask.avatar==="I.B."&&mask.animal==="Panthera leo"&&state.chassis==="A"&&state.luckyOpen&&!state.burnUsed)a=a.filter(m=>m.special!=="nemean");
+ if(mask&&mask.avatar==="I.B."&&mask.animal==="Panthera leo"&&state.chassis==="A"&&state.luckyOpen&&!state.burnUsed)a=a.filter(m=>m.special!=="nemean"&&m.special!=="beer");
  if(!a.length)return null;
  function score(m){
   let s=m.pwr/100;if(state.maskHidden)return s+(["glass","deshielo","hunter","burn"].includes(m.special)?15:0);
@@ -849,10 +859,7 @@ function finishJ2(){
    if(m.special==="nemean"){sendMoldDiscard(m);return;}
    if(m.special==="mouse"||m.special==="kitty"){if(m.enteredRound<state.round){log(m.name+" sobrevivió un turno sin ser enfrentado; J2 roba 1 carta.");take(state.j2Deck,state.j2Hand);sendMoldDiscard(m);}return;}
    if(m.special==="call"||m.special==="beer"||m.special==="locked")return;
-   if(m.remaining!==null&&m.remaining!==undefined){
-    if(m.special!=="hunter"&&m.special!=="captivity"&&m.enteredRound===state.round)return;
-    m.remaining--;if(m.remaining<=0)sendMoldDiscard(m);
-   }
+   if(m.remaining!==null&&m.remaining!==undefined){m.remaining--;if(m.remaining<=0)sendMoldDiscard(m);}
   });
  }
  state.freeze=state.j2Active.some(x=>x.special==="freeze");state.slowClock=state.j2Active.some(x=>x.special==="before");
