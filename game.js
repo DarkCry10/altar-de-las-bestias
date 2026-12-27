@@ -54,6 +54,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function artUrl(n){return window.CARD_ART&&window.CARD_ART[n]||"";}
 function clone(x){return JSON.parse(JSON.stringify(x));}
 function take(deck,hand){while(deck.length&&hand.length<5)hand.push(deck.pop());}
+function drawOne(deck,hand){if(deck.length&&hand.length<5)hand.push(deck.pop());}
 function createDecks(){return {j1:shuffle(MASKS.filter(x=>x.id!=="mask-1").map(clone).concat(SUPPORTS.map(clone))),j2:shuffle(buildMolds())};}
 function newState(mode){
  const decks=createDecks();const s={
@@ -69,7 +70,7 @@ function newState(mode){
  turnHadMold:false,knifeTrigger:false,gloomTicks:0,gloomgrass:false,forceDolly:false,goldenCage:false,
  log:[],victory:null,savedAt:null
  };
- take(s.j1Deck,s.j1Hand);take(s.j2Deck,s.j2Hand);
+ for(let i=0;i<4&&s.j1Deck.length;i++)s.j1Hand.push(s.j1Deck.pop());take(s.j2Deck,s.j2Hand);
  s.log.push({round:1,text:"La partida comienza. I.B. · Doggy ocupa el Altar; Chasis Kitsune en Cara A."});return s;
 }
 function loadState(){try{const x=localStorage.getItem("darkcry-altar-save");return x?JSON.parse(x):null;}catch(e){return null;}}
@@ -84,7 +85,7 @@ function findSupport(id){return SUPPORTS.find(x=>x.id===id)||null;}
 function unlocks(){
  if(state.j1Pira.length>=1||state.contactHunterTeddy)state.unlocked.Violet=true;
  const threshold=state.atmosphere==="grassbass"?1:2;
- if(state.j1Pira.length>=threshold||state.contactBullKnife)state.unlocked.Dolly=true;
+ if(state.j1Pira.length>=threshold||state.contactBullKnife||state.atmosphere==="bloodcherry")state.unlocked.Dolly=true;
  if(state.chassis==="B")state.unlocked.DCX=true;
 }
 function win(side,title,description){if(state.victory)return;state.victory={side,title,description};log("VICTORIA "+side+": "+title+".");}
@@ -117,7 +118,7 @@ function moldPwr(m){
  if(state.atmosphere==="bloodcherry"&&m.special==="savage")n+=500;
  return n;
 }
-function flipB(reason){if(state.chassis==="B")return;state.chassis="B";state.unlocked.DCX=true;log("Chasis Kitsune: Cara B activada"+(reason?" · "+reason)+".");}
+function flipB(reason){if(state.chassis==="B")return;state.chassis="B";state.unlocked.DCX=true;log("Chasis Kitsune: Cara B activada"+(reason?" · "+reason:"")+".");}
 function resetLadder(reason){
  const old=state.stage;if(state.activeMask){sendDiscard(state.activeMask);state.activeMask=null;}
  if(old>=2)state.resets++;state.ladderHistory=[];state.stage=0;state.pendingSeal=false;state.maskPlays=0;state.maskPlaysAllowed=1;
@@ -127,7 +128,7 @@ function resetLadder(reason){
 }
 function defeatMask(reason,opts){
  opts=opts||{};const m=state.activeMask;if(!m)return;
- if(m.avatar==="Violet"&&!opts.hunter&&!opts.noVioletDraw){take(state.j1Deck,state.j1Hand);log("Violet repone su mano antes de abandonar el Altar.");}
+ if(m.avatar==="Violet"&&!opts.hunter&&!opts.noVioletDraw){drawOne(state.j1Deck,state.j1Hand);log("Violet roba una carta antes de abandonar el Altar.");}
  if(opts.capture){
   state.j1Captured.push({card:m,remaining:3,createdRound:state.round,source:opts.source||"Hunter"});
   state.activeMask=null;state.stage=0;state.ladderHistory=[];state.pendingSeal=false;
@@ -142,11 +143,12 @@ function defeatMask(reason,opts){
  if(state.resets>=3)win("J2","Tres reinicios","El Altar alcanzó tres reinicios.");piraCheck();
 }
 function backstep(reason){
- if(!state.activeMask)return;const old=state.activeMask;sendDiscard(old);
- const previous=state.ladderHistory.pop();state.stage=Math.max(1,state.stage-1);
- if(previous){removeCard(state.j1Discard,previous.id);state.activeMask=previous;}
- else{const m=MASKS.find(x=>x.avatar===old.avatar&&x.step===state.stage);state.activeMask=m?clone(m):clone(MASKS[0]);}
- log("Deshielo: "+reason+". El Altar retrocede un peldaño sin Pira.");state.pendingSeal=false;
+ if(!state.activeMask)return;
+ const old=state.activeMask,oldStage=state.stage;sendDiscard(old);state.pendingSeal=false;
+ if(oldStage<=1){state.activeMask=null;state.stage=0;state.ladderHistory=[];log("Deshielo: "+reason+". I.B. · Doggy retrocede al inicio sin Pira.");return;}
+ const previous=state.ladderHistory.pop();state.stage=oldStage-1;
+ if(previous){removeCard(state.j1Discard,previous.id);state.activeMask=previous;}else{state.activeMask=null;state.stage=0;state.ladderHistory=[];}
+ log("Deshielo: "+reason+". El Altar retrocede un peldaño sin Pira.");
 }
 function drawTopToPira(n,why){for(let i=0;i<n;i++){const c=state.j1Deck.pop();if(!c)break;sendPira(c,why);}piraCheck();}
 function freeCaptures(source){
@@ -194,7 +196,7 @@ function applySpecialMould(m){
    defeatMask("Paradoja Maestra X*: DCX Panthera leo es destruida por Nemean Skin.",{pira:true,noVioletDraw:true});
    state.chassis="A";state.collapses++;state.deshielo=0;if(state.collapses>=2)state.doubleCollapsePending=true;sendMoldDiscard(m);return true;
   }
-  if(state.j1Hand.length&&state.luckyOpen){
+  if(state.j1Hand.length){
    const i=Math.floor(Math.random()*state.j1Hand.length);
    state.j1Reclusion={card:state.j1Hand.splice(i,1)[0],remaining:2,createdRound:state.round};
    state.reclusionCreatedRound=state.round;log("Nemean Skin activa Reclusión del Santuario sobre una carta de J1.");
@@ -239,7 +241,7 @@ function applySpecialMould(m){
   if(mask.avatar==="Dolly"||mask.avatar==="DCX")log("130–155 BPM activado: doble avance en esta Fase de Altar.");return true;
  }
  if(m.special==="before"||m.special==="tie"||m.special==="call"){
-  if(mask.avatar==="DCX"){state.j2Hand.push(m);sendMoldDiscard(m);log("DCX repele Young Wolf: el molde huye a la mano de J2.");return true;}
+  if(mask.avatar==="DCX"){state.j2Active=state.j2Active.filter(x=>x.id!==m.id);state.j2Hand.push(m);log("DCX repele Young Wolf: el molde huye a la mano de J2.");return true;}
   if(m.special==="before"){state.slowClock=true;log("Slow the Clock activo: máximo una carta por jugador y contadores retrasados.");}
   if(m.special==="tie"){state.tieMirror=true;log("Tie in the mirror impide voltear el Chasis y bloquea shaking GLASS mientras esté activo.");}
   if(m.special==="call"){state.waitTurns=1;state.waitCreatedRound=state.round;log("Call waiting coloca un contador de espera.");}
@@ -352,10 +354,10 @@ function tickJ1Timers(){
  if(state.j1Reclusion&&state.reclusionCreatedRound<state.round){state.j1Reclusion.remaining--;if(state.j1Reclusion.remaining<=0){state.j1Deck.push(state.j1Reclusion.card);state.j1Reclusion=null;shuffle(state.j1Deck);log("La carta recluida vuelve al mazo y se baraja.");}}
  if(state.tasteBeerTurns>0&&state.tasteBeerCreatedRound<state.round){state.tasteBeerTurns--;if(state.tasteBeerTurns===0&&state.activeMask&&state.activeMask.avatar==="I.B."&&state.chassis==="A"&&!state.burnUsed)win("J1","Ucronía LuckyCharm","I.B. resistió los dos turnos de Taste like beer con Cara A y LuckyCharm abierto.");}
  if(state.waitTurns>0&&state.waitCreatedRound<state.round&&state.j2Active.some(x=>x.special==="call")){
-  for(let i=0;i<2&&state.j1Hand.length;i++)sendPira(state.j1Hand.pop(),"Call waiting");
-  state.blockTurns=1;state.blockCreatedRound=state.round;
-  const call=state.j2Active.find(x=>x.special==="call");if(call)sendMoldDiscard(call);
-  log("Call waiting se resuelve: dos cartas de mano a Pira y un turno de freno.");
+  const call=state.j2Active.find(x=>x.special==="call");
+  if(state.atmosphere==="bloodcherry"){if(call)sendMoldDiscard(call);log("Blood Cherry anula Call waiting.");}
+  else{for(let i=0;i<2&&state.j1Hand.length;i++)sendPira(state.j1Hand.pop(),"Call waiting");state.blockTurns=1;state.blockCreatedRound=state.round;if(call)sendMoldDiscard(call);log("Call waiting se resuelve: dos cartas de mano a Pira y un turno de freno.");}
+  state.waitTurns=0;
  }
  if(state.forceDolly&&!state.unlocked.Dolly&&state.j1Hand.length)sendPira(state.j1Hand.pop(),"Guerra interna");
 }
