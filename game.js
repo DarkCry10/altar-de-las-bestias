@@ -549,7 +549,6 @@ function applyHunter(m){
  const mask=state.activeMask;if(!mask)return false;
  if(tryHandFirewall(m))return true;
  if(mask.avatar==="I.B."&&state.tasteBeerTurns>0&&m.special==="hunter"){sendMoldDiscard(m);log("Taste like beer protege a I.B. de Hunter Común durante su ventana.");return true;}
- if(state.tigris&&mask.animal==="Panthera leo")return false;
  if(m.special==="hunter"&&state.module==="sxw"){sendMoldDiscard(m);log("Módulo SXW neutraliza el secuestro, el Castigo Completo y el bloqueo de °Hunter Común.");return true;}
  if(mask.avatar==="I.B."&&m.special==="hunter"){
   if(state.pelucheLeo&&state.chassis==="A"){state.pelucheLeo=false;state.extras=state.extras.filter(x=>x!=="peluche");sendPira(findSupport("peluche"),"intercepción Hunter");sendMoldDiscard(m);log("Peluche Leo intercepta el Castigo Completo; I.B. permanece.");return true;}
@@ -587,8 +586,7 @@ function applySpecialMould(m){
  if(m.special==="glass"&&state.tieMirror){sendMoldDiscard(m);log("Tie in the mirror bloquea shaking GLASS.");return true;}
  if(["before","tie","call"].includes(m.special)&&mask.avatar==="DCX"){fleeYoungWolf(m,"exposición ante DCX");return true;}
  if(m.special==="knife"&&state.knifeTrigger){
-  if(state.tigris&&mask.animal==="Panthera leo")return false;
-  if(mask.avatar==="I.B."){
+   if(mask.avatar==="I.B."){
    if(state.pelucheLeo){state.pelucheLeo=false;state.extras=state.extras.filter(x=>x!=="peluche");sendPira(findSupport("peluche"),"The Knife");log("The Knife destruye Peluche Leo; I.B. permanece.");}
    else defeatMask("The Knife ignora PWR y destruye I.B. al Descarte reciclable.");
    return true;
@@ -613,7 +611,6 @@ function applySpecialMould(m){
  if(m.special==="beer"&&mask.avatar==="I.B."&&mask.animal==="Panthera leo"&&state.chassis==="A"&&!state.burnUsed){
   state.tasteBeerTurns=2;state.tasteBeerCreatedRound=state.round;log("Taste like beer crea un empate protector LuckyCharm de dos turnos.");return true;
  }
- if(m.special==="knife"&&state.knifeTrigger&&state.tigris&&mask.animal==="Panthera leo")return false;
  const out=applySpecialMouldBase(m);
  if(m.special==="call"&&state.waitTurns>0&&state.slowClock){state.waitTurns++;m.remaining=(m.remaining||1)+1;log("Slow the clock añade un turno a Call waiting.");}
  if((m.special==="mouse"||m.special==="kitty")&&mask.animal==="Kittens")state.nextTurnBonusAdvance=true;
