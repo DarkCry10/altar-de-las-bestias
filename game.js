@@ -582,7 +582,15 @@ function applySpecialMould(m){
   if(mask.avatar==="Dolly"&&mask.animal==="Kitsune"&&state.atmosphere==="bloodcherry"&&currentPwr()>moldPwr(m)){sendMoldDiscard(m);log("Blood Cherry permite a Dolly · Kitsune vencer Captivity por PWR, sin Hambre intacta.");return true;}
   if((mask.avatar==="Dolly"||mask.avatar==="DCX")&&mask.animal==="Panthera leo"){sendMoldDiscard(m);state.hunger=true;state.hungerNeeds=1;log(mask.name+" rompe Captivity: Hambre intacta, debe resolver un molde adicional.");return true;}
  }
- if(state.tigris&&state.tigrisEnteredRound===state.round&&(m.special==="hunter"||m.special==="knife")){sendMoldDiscard(m);log("Panthera tigris no puede ser interceptada por Hunter Común ni The Knife durante su despliegue.");return true;}
+ if(state.tigris&&state.tigrisEnteredRound===state.round&&(m.special==="hunter"||m.special==="knife")){
+  const nemeanInHand=state.j2Hand.find(x=>x.special==="nemean");
+  let reduceProtection=false;
+  if(nemeanInHand){
+   reduceProtection=state.mode==="cpu"||state.mode==="sim"||(typeof window!=="undefined"&&window.confirm("Nemean Skin en mano: ¿revelarla sin gastarla para reducir en 1 turno la protección de despliegue de Panthera tigris?"));
+  }
+  if(!reduceProtection){sendMoldDiscard(m);log("Panthera tigris no puede ser interceptada por Hunter Común ni The Knife durante su despliegue.");return true;}
+  log("Nemean Skin se revela desde la mano sin gastarse: reduce en 1 turno la protección de despliegue de Panthera tigris.");
+ }
  if(m.special==="glass"&&state.tieMirror){sendMoldDiscard(m);log("Tie in the mirror bloquea shaking GLASS.");return true;}
  if(["before","tie","call"].includes(m.special)&&mask.avatar==="DCX"){fleeYoungWolf(m,"exposición ante DCX");return true;}
  if(m.special==="knife"&&state.knifeTrigger){
