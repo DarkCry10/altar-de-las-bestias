@@ -322,13 +322,12 @@ function j1Espera(){
 function apagarLlanto(){if(state.phase!=="j1"||state.chassis!=="A"||state.j1Hand.length<2){alert("Apagar el Llanto requiere Cara A y dos cartas en la mano.");return;}sendPira(state.j1Hand.pop(),"Apagar el Llanto");sendPira(state.j1Hand.pop(),"Apagar el Llanto");flipB("Apagar el Llanto");piraCheck();render();}
 function activateChassis(){if(state.phase!=="j1"||state.chassis!=="A")return;if(state.tieMirror){alert("Tie in the mirror impide activar Cara B.");return;}if(state.j1Pira.length<3&&!state.burnUsed){alert("Necesitas tres cartas en Pira o haber resuelto Burn the heaven.");return;}flipB("umbral de Pira");render();}
 function huidaFisica(){
- if(state.phase!=="j1"||state.lockedRemaining<=0||!state.lockedCard){alert("No hay una carta Bajo Llave que liberar.");return;}
+ if(state.phase!=="j1"||state.lockedRemaining<=0){alert("No hay un bloqueo de Locked Door que pueda romperse.");return;}
  const payment=state.j1Hand.find(x=>x.id===state.selectedJ1);
  if(!payment){alert("Selecciona una carta de tu mano para pagar la Huida Física.");return;}
  removeCard(state.j1Hand,payment.id);sendPira(payment,"Huida Física");
  state.lockedRemaining=0;state.blockTurns=0;
- if(state.j1Hand.length<5)state.j1Hand.push(state.lockedCard);else state.j1Deck.push(state.lockedCard);
- state.lockedCard=null;drawOne(state.j2Deck,state.j2Hand);
+ if(state.lockedCard){if(state.j1Hand.length<5)state.j1Hand.push(state.lockedCard);else state.j1Deck.push(state.lockedCard);state.lockedCard=null;}drawOne(state.j2Deck,state.j2Hand);
  log("Huida Física rompe Locked Door: la carta Bajo Llave vuelve a la mano y J2 roba una carta.");
  state.selectedJ1=null;piraCheck();render();
 }
@@ -450,7 +449,7 @@ function render(){
  $("#play-j1-button").disabled=state.phase!=="j1"||!state.selectedJ1||!!state.victory;
  const sel=state.j1Hand.find(c=>c.id===state.selectedJ1);$("#j1-selection").textContent=sel?"Seleccionada: "+sel.name+" · "+(sel.type==="mask"?"peldaño "+sel.step:sel.group||"soporte"):"Selecciona una carta de tu mano.";
  $("#mirror-button").disabled=state.phase!=="j1"||state.mirrorUsed||!state.j1Hand.length||!!state.victory;$("#apagar-button").disabled=state.phase!=="j1"||state.chassis!=="A"||state.j1Hand.length<2||!!state.victory;
- $("#chassis-button").disabled=state.phase!=="j1"||state.chassis!=="A"||(state.j1Pira.length<3&&!state.burnUsed)||state.tieMirror||!!state.victory;$("#reconcile-button").disabled=!state.doubleCollapsePending||state.j1Hand.length<2||!!state.victory;$("#escape-button").disabled=state.phase!=="j1"||state.lockedRemaining<=0||!state.lockedCard||!state.selectedJ1||!!state.victory;$("#finish-j1-button").disabled=state.phase!=="j1"||!!state.victory;
+ $("#chassis-button").disabled=state.phase!=="j1"||state.chassis!=="A"||(state.j1Pira.length<3&&!state.burnUsed)||state.tieMirror||!!state.victory;$("#reconcile-button").disabled=!state.doubleCollapsePending||state.j1Hand.length<2||!!state.victory;$("#escape-button").disabled=state.phase!=="j1"||state.lockedRemaining<=0||!state.selectedJ1||!!state.victory;$("#finish-j1-button").disabled=state.phase!=="j1"||!!state.victory;
  $("#j2-hand").innerHTML=state.phase==="j2"&&state.mode==="hotseat"?state.j2Hand.map(c=>cardHtml(c,"j2",c.id===state.selectedJ2||c.id===state.selectedMod)).join(""):Array.from({length:Math.min(10,state.j2Hand.length)},()=>'<span class="card-back">✦</span>').join("");
  $("#j2-selection").textContent=state.mode==="cpu"?"La IA administra su mano oculta.":(state.selectedJ2?"Molde: "+((state.j2Hand.find(c=>c.id===state.selectedJ2)||{}).name||"")+(state.selectedMod?" + modificador":""):"Selecciona un molde.");
  $("#play-j2-button").disabled=state.mode==="cpu"||state.phase!=="j2"||!state.selectedJ2||state.j2Played||!!state.victory;$("#pass-j2-button").disabled=state.phase!=="j2"||state.mode==="cpu"||!!state.victory;
