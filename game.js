@@ -777,6 +777,7 @@ function playJ2Selected(){
  if(hasNemeanSanctuary()&&["hunter","locked","captivity"].includes(m.special)){alert("Nemean Skin impide nuevos secuestros o castigos Hunter.");return;}
  removeCard(state.j2Hand,m.id);m._disposed=false;addMould(m,mod||null);state.selectedJ2=null;state.selectedMod=null;state.j2Played=true;
  if(state.maskHidden){state.maskHidden=false;log("Efecto Neblina: la máscara se revela al declarar el molde de J2.");}
+ if(!state.j2Active.includes(m)){log(m.name+" huye al revelarse por una restricción activa; J2 consume su respuesta sin comparar PWR.");finishJ2();return;}
  log("J2 juega "+m.name+(mod?" con "+mod.name:"")+".");compareMold(m);finishJ2();
 }
 function aiChoose(){
@@ -824,6 +825,7 @@ function cpuTurn(){
  if(state.phase!=="j2"||state.victory)return;take(state.j2Deck,state.j2Hand);cpuMulligan();const c=aiChoose();
  if(c){removeCard(state.j2Hand,c.m.id);c.m._disposed=false;addMould(c.m,c.mod||null);state.j2Played=true;
   if(state.maskHidden){state.maskHidden=false;log("Efecto Neblina revela la máscara ante la IA.");}
+  if(!state.j2Active.includes(c.m)){log(c.m.name+" huye al revelarse por una restricción activa; la IA consume su respuesta sin comparar PWR.");finishJ2();return;}
   log("La IA juega "+c.m.name+(c.mod?" con "+c.mod.name:"")+".");compareMold(c.m);
  }else log("La IA pasa el choque: no tiene una respuesta legal.");
  finishJ2();
