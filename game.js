@@ -61,7 +61,7 @@ function newState(mode,piraLimit){
  mode:mode||"cpu",round:1,phase:"j1",stage:1,activeMask:clone(MASKS[0]),ladderHistory:[],
  j1Deck:decks.j1,j1Hand:[],j1Discard:[],j1Pira:[],j1Captured:[],j1Reclusion:null,lockedCard:null,
  j2Deck:decks.j2,j2Hand:[],j2Discard:[],j2Active:[],chassis:"A",deshielo:0,resets:0,coldLaw:0,collapses:0,
- luckyOpen:true,burnUsed:false,piraLimit:piraLimit===10?10:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,atmosphere:null,module:null,extras:[],pelucheLeo:false,pelucheDisabled:false,cowAttached:false,tigris:false,tigrisEnteredRound:null,
+ luckyOpen:true,burnUsed:false,piraLimit:piraLimit===10?10:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,recycleJ1NextRecovery:false,atmosphere:null,module:null,extras:[],pelucheLeo:false,pelucheDisabled:false,cowAttached:false,tigris:false,tigrisEnteredRound:null,
  unlocked:{"I.B.":true,"Violet":false,"Dolly":false,"DCX":false},contactHunterTeddy:false,contactBullKnife:false,
  blockTurns:0,blockCreatedRound:0,lockedCreatedRound:0,lockedRemaining:0,reclusionCreatedRound:0,
  tasteBeerTurns:0,tasteBeerCreatedRound:0,freeze:false,slowClock:false,tieMirror:false,waitTurns:0,waitCreatedRound:0,
@@ -225,10 +225,7 @@ function applySpecialMouldBase(m){
   state.freeze=true;log("Your Eromenos congela los relojes mientras permanezca activo.");
   if(mask.avatar==="I.B."||mask.avatar==="Violet"){defeatMask("Freeze the Clock frena a "+mask.avatar+".");return true;}
  }
- if(m.special==="beer"){
-  state.tasteBeerTurns=2;state.tasteBeerCreatedRound=state.round;
-  if(mask.avatar==="I.B."&&state.chassis==="A"&&!state.burnUsed)log("Taste like beer protege a I.B. y abre una ventana LuckyCharm de dos turnos.");
- }
+ if(m.special==="beer"&&mask.avatar==="I.B."&&mask.animal==="Panthera leo"&&state.chassis==="A"&&!state.burnUsed){log("Taste like beer conserva el empate protector de I.B. · Panthera leo; su ventana de dos turnos se gestiona en la capa v3.0.");}
  if(m.special==="eraZ"&&mask.avatar==="I.B."&&mask.animal==="Doggy"&&state.atmosphere!=="bloodcherry")log("Anhedonia: Era Z frena a I.B. · Doggy.");
  if(m.special==="chubby"&&mask.avatar==="Violet"){state.forceDolly=true;log("Guerra interna: en la próxima Fase de Altar J1 debe transmutar a Dolly o quemar una carta.");}
  if(m.special==="cage"){state.goldenCage=true;log("Golden Cage impide Falso Cazador y bloquea la entrada de Dolly.");}
@@ -415,7 +412,7 @@ function finishJ2(){
 
 /* ===== CAPA DE CONFORMIDAD CON LA HOJA CERRADA v3.0 ===== */
 function ensureV3State(s){
- const d={piraLimit:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,pelucheDisabled:false,tigrisEnteredRound:null,adonisPending:false,maskHidden:false,pendingFalseHunter:null,falseHunterFailed:false,nextTurnBonusAdvance:false,relinquishedAltar:false,violetDrawBlocked:false,doggyLockPendingRound:null,unlocksDeferredUntil:0,j2MulliganUsed:false,gloomTicks:0,forceAvatar:null,kittensBlockedUntil:0};
+ const d={piraLimit:8,nemeanReturns:0,doubleCollapseSafeguardUsed:false,cortafuegosUsed:false,recycleJ1NextRecovery:false,pelucheDisabled:false,tigrisEnteredRound:null,adonisPending:false,maskHidden:false,pendingFalseHunter:null,falseHunterFailed:false,nextTurnBonusAdvance:false,relinquishedAltar:false,violetDrawBlocked:false,doggyLockPendingRound:null,unlocksDeferredUntil:0,j2MulliganUsed:false,gloomTicks:0,forceAvatar:null,kittensBlockedUntil:0};
  Object.keys(d).forEach(k=>{if(s[k]===undefined)s[k]=d[k];});if(s.piraLimit!==10)s.piraLimit=8;
  if(!Array.isArray(s.j2Discard))s.j2Discard=[];
  s.j2Active.forEach(m=>{if(m.fledOnce===undefined)m.fledOnce=false;if(m._disposed===undefined)m._disposed=false;});
