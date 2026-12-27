@@ -625,6 +625,7 @@ function applySpecialMould(m){
 function compareMold(m){
  const hungry=state.hunger;
  if(applySpecialMould(m)){if(hungry&&state.hungerNeeds>0&&state.activeMask){state.hungerNeeds--;if(!state.hungerNeeds)state.hunger=false;}return;}
+ if(!state.activeMask){log(m.name+" entra al campo sin comparación porque el Altar está vacío.");return;}
  const ours=maskVsMoldPwr(m),enemy=moldPwr(m);
  if(ours>enemy){sendMoldDiscard(m);releaseReclusionByBattle();log((state.activeMask?state.activeMask.name:"La máscara")+" vence a "+m.name+" ("+ours+" vs. "+enemy+" PWR).");if(hungry){state.hungerNeeds=Math.max(0,state.hungerNeeds-1);if(!state.hungerNeeds)state.hunger=false;}}
  else if(ours===enemy)log("Empate neutro: "+state.activeMask.name+" y "+m.name+" permanecen ("+ours+" PWR).");
