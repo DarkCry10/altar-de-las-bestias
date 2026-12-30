@@ -15,3 +15,16 @@
 @media(max-width:1120px){.game-grid{grid-template-columns:minmax(270px,1fr) minmax(390px,1.25fr)}.opponent-panel{grid-column:1/-1}.opponent-hand{justify-content:flex-start;min-height:100px}.opponent-panel .mini-zones{max-width:500px}}
 @media(max-width:740px){.topbar{height:auto;min-height:68px;padding:12px 14px}.build-tag{display:none}.top-actions{gap:6px}.top-actions .button{font-size:9px;padding:8px}.shell{padding:23px 12px}.hero{display:block}.hero-stats{margin-top:16px}.stat{flex:1}.status-strip{grid-template-columns:repeat(3,1fr)}.unlock-strip{align-items:flex-start;flex-wrap:wrap}.strip-spacer{display:none}.game-grid{grid-template-columns:1fr}.opponent-panel{grid-column:auto}.field-grid{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:5px}.active-card,.empty-card{min-height:185px}.active-card img{height:184px}.ladder-step{font-size:7px;gap:3px}.ladder-step span{width:19px;height:19px}.lower-grid{grid-template-columns:1fr}.site-footer{flex-wrap:wrap}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-choice{grid-template-columns:1fr}}
 @media(max-width:390px){.field-grid{grid-template-columns:1fr}.versus-mark{padding:2px}.versus-mark small{display:inline;margin-left:5px}.active-card img{height:215px}.active-card{min-height:215px}.hand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-zones{grid-template-columns:repeat(2,1fr)}}
+
+
+/* ===== DARKCRY LINKS · ESCUCHA EN SPOTIFY Y REDES OFICIALES ===== */
+.dc-listen{margin:26px auto 6px;padding:18px 14px 6px;border-top:1px solid #2d303d;text-align:center;color:#e7e2eb;font-family:inherit;background:transparent}
+.dc-listen__kicker{margin:0 0 12px;color:#cb8294;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;}
+.dc-listen__spotify{display:inline-block;padding:9px 20px;border:1px solid #cb8294;border-radius:3px;background:transparent;color:#cb8294 !important;font-size:.8rem;font-weight:700;text-decoration:none !important;text-transform:uppercase;letter-spacing:.12em;transition:opacity .18s ease,transform .18s ease}
+.dc-listen__spotify:hover{opacity:.85;transform:translateY(-1px)}
+.dc-listen__socials{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:14px 0 0;padding:0;list-style:none}
+.dc-listen__socials li{margin:0;padding:0;list-style:none}
+.dc-listen__socials a{color:#9a94a3 !important;font-size:.74rem;text-decoration:none !important}
+.dc-listen__socials a:hover{color:#cb8294 !important;text-decoration:underline !important}
+.dc-listen__hub{margin:12px 0 0;font-size:.7rem}
+.dc-listen__hub a{color:#cb8294 !important;text-decoration:none !important}
