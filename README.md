@@ -25,9 +25,9 @@ Playtest Digital 1.0 — simulador local del modo asimétrico 26 vs. 30, constru
 - Reconciliar puede evitar el Doble Colapso si está pendiente y se pagan dos cartas.
 
 ## Arte y procedencia
-La carpeta de Dropbox altar-github/cards/ contiene 16 archivos de máscaras, 28 de moldes y 14 extras. assets.js referencia las vistas previas de esos originales; no duplica ni mueve los archivos maestros. Mantén la carpeta compartida accesible para que las imágenes carguen.
+La carpeta de Dropbox altar-github/cards/ contiene 16 archivos de máscaras, 28 de moldes y 14 extras. Las vistas previas de Dropbox que usaba assets.js caducaron, así que el arte de las 58 cartas ahora está alojado en este repositorio, en `cards/` (WebP optimizado, `cards/mascaras-NN.webp`, `cards/moldes-NN.webp`, `cards/extras-NN.webp`). Se convirtió desde las imágenes oficiales del proyecto Android Altardelasbestias (`app/src/main/res/drawable/`). assets.js apunta a esas rutas locales.
 
-Si Dropbox deja de servir una vista previa, sustituye la URL correspondiente en assets.js por una ruta local ./cards/... y añade la imagen al repositorio.
+`extras-13.webp` y `extras-14.webp` corresponden al Chasis Kitsune Cara A y Cara B; hoy el juego no las muestra.
 
 ## Alcance y notas
 Esta es una implementación digital de prueba local, no un motor multijugador por internet. Automatiza las reglas principales del Manual Homologado v2.0; los eventos raros o simultáneos deben verificarse en el registro y contra el manual físico. No modifica el bestiario ni los documentos maestros.
